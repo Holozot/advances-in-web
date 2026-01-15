@@ -1,0 +1,65 @@
+/* This code:
+ Creates a cookie that stores the name of a visitor. The first time a visitor arrives to the web page, he or she will be asked to  fill in her/his name. 
+The name is then stored in a cookie. The next time the visitor arrives at the same page, he or she will get a welcome message  and a message indicating the last date they visited the site.
+*/
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome Page</title>
+</head>
+<body>
+  <h1 id="greeting"></h1>
+  <p id="lastVisit"></p>
+
+
+  <script>
+     // Get a cookie value by name
+    function getCookie(name) {
+      const match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+      return match ? decodeURIComponent(match.pop()) : null;
+    }
+
+
+    // Set a cookie with name, value, and expiration in days (default = 365)
+    function setCookie(name, value, days = 365) {
+      const date = new Date();
+      date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+      document.cookie = `${name}=${encodeURIComponent(value)};expires=${date.toUTCString()};path=/`;
+    }
+
+
+    // Initialize the page based on whether user data exists in cookies
+    function checkCookie() {
+      const username = getCookie('username');
+      const greeting = document.getElementById('greeting');
+      const lastVisitPara = document.getElementById('lastVisit');
+      const lastVisit = getCookie('lastVisit');
+      const currentDate = new Date().toLocaleString();
+
+
+      if (username) {
+        // Existing visitor
+        greeting.textContent = `Welcome back, ${username}!`;
+        if (lastVisit) {
+          lastVisitPara.textContent = `Your last visit was on ${lastVisit}`;
+        }
+      } else {
+        // New visitor — ask for their name
+        const name = prompt('Please enter your name:', "");
+        if (name) {
+          setCookie('username', name);
+          greeting.textContent = `Hello, ${name}! Nice to meet you.`;
+        }
+      }
+
+
+      setCookie('lastVisit', currentDate);
+    }
+
+
+    document.addEventListener('DOMContentLoaded', checkCookie);
+  </script>
+</body>
+</html>
